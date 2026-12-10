@@ -1,93 +1,16 @@
-
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ Thống Dự Toán Xây Dựng & Xuất Báo Giá Theo m2 - DPSC</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        navy: {
-                            800: '#1e3a5f',
-                            900: '#0f233c',
-                            950: '#091526',
-                        },
-                        brand: {
-                            orange: '#ea580c',
-                            orangeHover: '#c2410c',
-                            redLogo: '#d61c1f',
-                            goldLogo: '#f7b500',
-                            greenLogo: '#156b2a',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f1f5f9;
-        }
-
-        /* Tùy chỉnh thanh cuộn cho bảng */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-
-        /* Loại bỏ mũi tên tăng giảm mặc định của input number */
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-
-        /* CSS Tối ưu cho chế độ In / Xuất PDF khổ A4 */
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-            #printModal, #printModal * {
-                visibility: visible;
-            }
-            #printModal {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                background: white !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                overflow: visible !important;
-            }
-            #printArea {
-                box-shadow: none !important;
-                margin: 0 !important;
+<span id="headerCompSlogan" class="text-[11px] sm:text-xs font-bold text-[#156b2a] uppercase tracking-wide">LAN TỎA SỰ PHÁT TRIỂN THỊNH VƯỢNG</span>
+                    </div>
+                    <h2 id="headerCompName" class="text-base sm:text-xl font-extrabold text-navy-950 uppercase tracking-tight">CÔNG TY TNHH MTV XD TM & DV DPSC</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs sm:text-sm text-slate-600 pt-0.5">
+                        <p class="flex items-start gap-1.5">
+                            <i class="fa-solid fa-location-dot text-brand-orange mt-1 shrink-0"></i>
+                            <span id="headerCompAddress">Đường Nguyễn Bá Tùng, xã Hòa Vang, TP Đà Nẵng</span>
+                        </p>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                            <p class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-id-card text-navy-800 shrink-0"></i>
+                                <span>MST: <strong id="headerCompTax" class="text-slate-900">0401876323</strong></span>
+                            </p>
+                            <p class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-phone text-emerald-700 shrink-0"></i>
+                                <span>ĐT: <strong id="headerCompPhone"
