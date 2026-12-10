@@ -1,3 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Dự Toán Xây Dựng & Xuất Báo Giá Theo m2 - DPSC</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e3a5f',
+                            900: '#0f233c',
+                            950: '#091526',
+                        },
+                        brand: {
+                            orange: '#ea580c',
+                            orangeHover: '#c2410c',
+                            redLogo: '#d61c1f',
+                            goldLogo: '#f7b500',
+                            greenLogo: '#156b2a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* Tùy chỉnh thanh cuộn cho bảng */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Loại bỏ mũi tên tăng giảm mặc định của input number */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* CSS Tối ưu cho chế độ In / Xuất PDF khổ A4 */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printModal, #printModal * {
+                visibility: visible;
+            }
+            #printModal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+            #printArea {
+                box-shadow: none !important;
+                margin: 0 !important;
+padding: 10mm 12mm !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+            table {
+                page-break-inside: auto;
+            }
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+            thead {
+                display: table-header-group;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-16">
+
+    <!-- Thông báo Toast (Thay thế hoàn toàn alert) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal Xác nhận tùy chỉnh (Thay thế confirm) -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 border border-slate-200 transform transition-all">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900" id="confirmTitle">Xác nhận thao tác</h3>
+            </div>
+            <p class="text-slate-600 text-sm mb-6 leading-relaxed" id="confirmMessage">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirmCancelBtn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Hủy bỏ</button>
+                <button id="confirmOkBtn" class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition shadow-sm">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER THANH CÔNG CỤ CHÍNH -->
+    <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-lg border-b border-navy-800">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-brand-orange flex items-center justify-center text-white font-bold text-xl shadow-md">
+                    <i class="fa-solid fa-helmet-safety"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">DỰ TOÁN XÂY DỰNG & BÁO GIÁ m²</h1>
+<p class="text-xs text-slate-300 hidden sm:block">Hệ thống bóc tách khối lượng chi tiết & quy đổi đơn giá sàn xây dựng</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="loadSampleNumbers()" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-navy-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition flex items-center gap-1.5" title="Nạp số liệu mẫu tham khảo">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+                    <span class="hidden md:inline">Nạp số liệu mẫu</span>
+                </button>
+                <button onclick="confirmResetData()" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-navy-800 hover:bg-red-900/60 text-slate-200 border border-slate-600 transition flex items-center gap-1.5" title="Đặt lại toàn bộ về mặc định">
+                    <i class="fa-solid fa-rotate-left text-red-400"></i>
+                    <span class="hidden md:inline">Đặt lại</span>
+                </button>
+                <button onclick="exportToExcel()" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Xuất Excel</span>
+                </button>
+                <button onclick="openQuoteModal()" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-brand-orange hover:bg-brand-orangeHover text-white shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <span>Xem & Xuất Báo Giá m²</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+        <!-- BANNER NHẬN DIỆN DOANH NGHIỆP DPSC NỔI BẬT Ở ĐẦU GIAO DIỆN -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full lg:w-auto">
+                <div id="appHeaderLogoContainer" class="bg-white border border-slate-200 rounded-xl p-2 shadow-sm shrink-0 flex items-center justify-center w-28 h-24 sm:w-32 sm:h-28">
+                    <!-- Render SVG mặc định hoặc ảnh tải lên -->
+                </div>
+                <div class="space-y-1 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 text-[11px] font-bold uppercase tracking-wider">Đơn vị lập dự toán</span>
 <span id="headerCompSlogan" class="text-[11px] sm:text-xs font-bold text-[#156b2a] uppercase tracking-wide">LAN TỎA SỰ PHÁT TRIỂN THỊNH VƯỢNG</span>
                     </div>
                     <h2 id="headerCompName" class="text-base sm:text-xl font-extrabold text-navy-950 uppercase tracking-tight">CÔNG TY TNHH MTV XD TM & DV DPSC</h2>
